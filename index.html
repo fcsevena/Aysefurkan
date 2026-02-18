@@ -288,61 +288,60 @@ audio.addEventListener('timeupdate',()=>{
   bar.style.width=p+"%";
 });
 
-// SADECE ÜZERİNDEYKEN YATAY KAYMA (HOVER / TOUCH CONTROL)
-const filmTrack=document.getElementById('filmTrack');
-const filmSection=document.querySelector('.film-section');
+// GITHUB UYUMLU YATAY SCROLL KONTROLÜ (SADECE ÜZERİNDEYKEN)
+const filmTrack = document.getElementById('filmTrack');
+const filmSection = document.querySelector('.film-section');
 
-let currentX=0;
-let maxScroll=0;
+let currentX = 0;
+let maxScroll = 0;
 
-function updateLimits(){
-  maxScroll=filmTrack.scrollWidth-filmSection.offsetWidth;
+function calculateMax(){
+  maxScroll = filmTrack.scrollWidth - filmSection.clientWidth;
 }
 
-updateLimits();
-window.addEventListener('resize',updateLimits);
+window.addEventListener('load', calculateMax);
+window.addEventListener('resize', calculateMax);
 
-// MOUSE WHEEL (PC)
-filmSection.addEventListener('wheel',(e)=>{
+// PC WHEEL — sadece film alanı üzerindeyken yatay kaydır
+filmSection.addEventListener('wheel', (e) => {
+  if (maxScroll <= 0) return;
+
   e.preventDefault();
-  currentX+=e.deltaY*0.8;
-  if(currentX<0) currentX=0;
-  if(currentX>maxScroll) currentX=maxScroll;
-  filmTrack.style.transform=`translateY(-50%) translateX(-${currentX}px)`;
-},{passive:false});
 
-// TOUCH (MOBİL)
-let startX=0;
+  currentX += e.deltaY * 0.9;
 
-filmSection.addEventListener('touchstart',(e)=>{
-  startX=e.touches[0].clientY;
-},{passive:true});
+  if (currentX < 0) currentX = 0;
+  if (currentX > maxScroll) currentX = maxScroll;
 
-filmSection.addEventListener('touchmove',(e)=>{
-  const moveY=e.touches[0].clientY;
-  const diff=startX-moveY;
+  filmTrack.style.transform =
+    `translateY(-50%) translateX(-${currentX}px)`;
+}, { passive: false });
 
-  currentX+=diff*1.2;
-  if(currentX<0) currentX=0;
-  if(currentX>maxScroll) currentX=maxScroll;
+// TOUCH MOBILE — parmak film alanındaysa yatay kaydır
+let startY = 0;
 
-  filmTrack.style.transform=`translateY(-50%) translateX(-${currentX}px)`;
+filmSection.addEventListener('touchstart', (e) => {
+  startY = e.touches[0].clientY;
+}, { passive: true });
 
-  startX=moveY;
+filmSection.addEventListener('touchmove', (e) => {
+  if (maxScroll <= 0) return;
+
+  const y = e.touches[0].clientY;
+  const diff = startY - y;
+
+  currentX += diff * 1.2;
+
+  if (currentX < 0) currentX = 0;
+  if (currentX > maxScroll) currentX = maxScroll;
+
+  filmTrack.style.transform =
+    `translateY(-50%) translateX(-${currentX}px)`;
+
+  startY = y;
+
   e.preventDefault();
-},{passive:false});
-
-// HEARTS
-function createHeart(){
-  const heart=document.createElement('div');
-  heart.className='heart';
-  heart.innerHTML='💖';
-  heart.style.left=Math.random()*100+'vw';
-  heart.style.animationDuration=(4+Math.random()*4)+'s';
-  document.querySelector('.hearts').appendChild(heart);
-  setTimeout(()=>heart.remove(),8000);
-}
-setInterval(createHeart,500);
+}, { passive: false });
 
 function toggleExtra(){
   const t=document.getElementById('extraText');
